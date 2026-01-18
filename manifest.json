@@ -1,0 +1,22 @@
+{
+  "name": "Check the health of the chili",
+  "short_name": "Chili Scan",
+  "description": "แอปพลิเคชันสำหรับตรวจสอบและวิเคราะห์สุขภาพของต้นพริก",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#76c085",
+  "theme_color": "#76c085",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

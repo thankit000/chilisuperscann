@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <link rel="manifest" href="manifest.json">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pepper Disease Leaf Dataset</title>
+
+    <link rel="stylesheet" href="styless.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;800&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Kanit', sans-serif; margin: 0; background-color: #ffffff; }
+        .custom-navbar { background-color: #2196F3; color: white; padding: 12px 15px; display: flex; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .menu-icon { margin-right: 15px; cursor: pointer; display: flex; align-items: center; }
+        .nav-title { font-size: 1.2rem; font-weight: 400; margin: 0; }
+        .sidebar { height: 100%; width: 0; position: fixed; z-index: 1000; top: 0; left: 0; background-color: white; overflow-x: hidden; transition: 0.3s; padding-top: 60px; box-shadow: 2px 0 5px rgba(0,0,0,0.1); }
+        .sidebar a { padding: 15px 25px; text-decoration: none; font-size: 18px; color: #333; display: block; border-bottom: 1px solid #f1f1f1; }
+        .sidebar .close-btn { position: absolute; top: 10px; right: 20px; font-size: 30px; cursor: pointer; }
+        .overlay { display: none; position: fixed; width: 100%; height: 100%; top: 0; left: 0; background: rgba(0,0,0,0.4); z-index: 999; }
+        .content-area { padding: 40px 15px; text-align: center; }
+        
+        button#start-btn {
+            display: inline-block; margin: 20px 10px; padding: 15px 60px; font-size: 24px; font-weight: 800; color: #2c3e50;
+            cursor: pointer; border: none; border-radius: 100px; background: linear-gradient(180deg, #ffffff 0%, #e6f7ff 100%);
+            box-shadow: 0 0 30px rgba(0,183,255,0.4), 0 15px 30px rgba(0,0,0,0.1); transition: all 0.3s;
+        }
+        button#switch-btn { display: none; margin: 10px auto; padding: 12px 30px; font-size: 18px; font-weight: 800; color: #ffffff; cursor: pointer; border: none; border-radius: 100px; background: #607d8b; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        
+        #webcam-container { margin: 20px auto; border-radius: 15px; overflow: hidden; display: inline-block; background: #333; border: 4px solid #2196F3; line-height: 0; }
+        #label-container { max-width: 450px; margin: 20px auto; text-align: left; }
+        #label-container div { padding: 12px; margin-bottom: 8px; background: #e3f2fd; border-left: 6px solid #2196F3; border-radius: 6px; font-weight: bold; color: #1565c0; display: flex; justify-content: space-between; }
+        #treatment-container { max-width: 450px; margin: 30px auto; display: none; text-align: left; animation: fadeInUp 0.5s ease; }
+        .treatment-card { background: #ffffff; border-radius: 15px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; }
+        .treatment-title { font-weight: 800; font-size: 1.4rem; color: #d32f2f; margin-bottom: 10px; border-bottom: 2px solid #ffcdd2; padding-bottom: 5px; }
+        .location-badge { background-color: #fff9c4; color: #f57f17; padding: 5px 12px; border-radius: 8px; font-size: 0.95rem; font-weight: bold; margin-bottom: 15px; display: inline-block; border: 1px solid #fff176; }
+        .treatment-info { font-size: 1rem; color: #444; line-height: 1.6; }
+        .badge-type { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; background: #2196F3; color: white; margin-bottom: 10px; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+
+<body>
+
+<div id="mySidebar" class="sidebar">
+    <span class="close-btn" onclick="closeNav()">&times;</span>
+    <a href="#" onclick="closeNav()">หน้าหลัก</a>
+    <a href="#" onclick="closeNav()">วิธีใช้งาน</a>
+</div>
+<div id="myOverlay" class="overlay" onclick="closeNav()"></div>
+
+<div class="custom-navbar">
+    <div class="menu-icon" onclick="openNav()">
+        <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"/></svg>
+    </div>
+    <div class="nav-title">Pepper Disease Leaf Dataset</div>
+</div>
+
+<div class="content-area">
+    <button id="start-btn" type="button" onclick="init()">เริ่มสแกน</button>
+    <button id="switch-btn" type="button" onclick="switchCamera()">🔄 สลับกล้อง</button>
+
+    <div>
+        <div id="webcam-container"></div>
+        <div id="label-container"></div>
+    </div>
+
+    <div id="treatment-container">
+        <div class="treatment-card">
+            <span class="badge-type">คำแนะนำการรักษา/ดูแล</span>
+            <div id="disease-name" class="treatment-title">กำลังวิเคราะห์...</div>
+            <div id="disease-location" class="location-badge"></div>
+            <div id="disease-detail" class="treatment-info"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+<script type="text/javascript">
+    const URL = "./my_model/"; 
+    let model, webcam, labelContainer, maxPredictions;
+    let currentFacingMode = "user"; 
+
+    const treatmentDatabase = {
+        "Cercospora": { 
+            "title": "โรคใบจุดตากบ (Cercospora Leaf Spot)", 
+            "location": "📍 เกิดที่: ใบ (พบจุดวงกลมสีน้ำตาลกลางขาว)", 
+            "detail": "<b>วิธีรักษา:</b> ตัดใบที่เป็นโรคไปทำลายทิ้ง และพ่นด้วยสารป้องกันกำจัดเชื้อรา เช่น แมนโคเซบ หรือกลุ่มคอปเปอร์ หากเป็นสวนอินทรีย์ให้ใช้เชื้อราไตรโคเดอร์มาผสมน้ำฉีดพ่นทุก 7 วัน" 
+        },
+        "Leaf Curl": { 
+            "title": "โรคใบหงิกเหลือง (Leaf Curl Virus)", 
+            "location": "📍 เกิดที่: ใบอ่อน และ ส่วนยอดของต้น", 
+            "detail": "<b>วิธีรักษา:</b> กำจัดแมลงพาหะ (เพลี้ยไฟ/แมลงหวี่ขาว) โดยการพ่นน้ำมันสะเดา หรือสารอะบาเมกติน หากพบต้นที่เป็นรุนแรงควรถอนทิ้งทันทีเพื่อป้องกันการระบาด" 
+        },
+        "Powdery Mildew": { 
+            "title": "โรคราแป้ง (Powdery Mildew)", 
+            "location": "📍 เกิดที่: ใต้ใบ และ ผิวใบ (พบฝุ่นสีขาวคล้ายแป้ง)", 
+            "detail": "<b>วิธีรักษา:</b> พ่นด้วยกำมะถันผง หรือสารกลุ่มไดโนแคปในช่วงเย็น หากเป็นเกษตรอินทรีย์ให้ใช้น้ำเบกกิ้งโซดาผสมน้ำยาล้างจานเจือจางฉีดพ่นให้ทั่วใบ" 
+        },
+        "Anthracnose": { 
+            "title": "โรคกุ้งแห้ง (Anthracnose)", 
+            "location": "📍 เกิดที่: ผลพริก (พบแผลเนื้อมันยุบตัว)", 
+            "detail": "<b>วิธีรักษา:</b> เก็บผลที่เป็นโรคไปเผาทำลาย พ่นด้วยสารอะซอกซีสโตรบิน หรือแมนโคเซบ ควรฉีดพ่นสม่ำเสมอในช่วงที่มีความชื้นสูงหรือฤดูฝน" 
+        },
+        "Nutrition Deficiency": { 
+            "title": "อาการขาดสารอาหาร", 
+            "location": "📍 เกิดที่: ใบ (ใบเหลืองซีด หรือขอบใบไหม้)", 
+            "detail": "<b>วิธีแก้ไข:</b> เสริมธาตุอาหารตามอาการ เช่น หากใบซีดให้เพิ่มไนโตรเจน (N) หากขอบใบไหม้ให้เพิ่มโพแทสเซียม (K) แนะนำให้ใช้ปุ๋ยทางใบสูตรช่วยฟื้นฟูสภาพต้น" 
+        },
+        "Healty": { 
+            "title": "พริกสุขภาพดี ✨", 
+            "location": "📍 สถานะ: ปกติทุกส่วน", 
+            "detail": "ต้นพริกของคุณปกติดี! ควรบำรุงด้วยปุ๋ยอินทรีย์สม่ำเสมอ และตรวจดูใต้ใบเป็นระยะเพื่อเฝ้าระวังศัตรูพืช" 
+        }
+    };
+
+    async function init() {
+        try {
+            const startBtn = document.getElementById("start-btn");
+            startBtn.innerText = "กำลังโหลดโมเดล...";
+            startBtn.disabled = true;
+
+            let modelLoaded = false;
+            try {
+                model = await tmImage.load(URL + "model.json", URL + "metadata.json");
+                modelLoaded = true;
+            } catch (err) {
+                const altURL = "./My_model/";
+                model = await tmImage.load(altURL + "model.json", altURL + "metadata.json");
+                modelLoaded = true;
+            }
+
+            if (modelLoaded) {
+                maxPredictions = model.getTotalClasses();
+                await setupWebcam();
+                
+                startBtn.style.display = "none";
+                document.getElementById("switch-btn").style.display = "inline-block";
+                
+                labelContainer = document.getElementById("label-container");
+                labelContainer.innerHTML = "";
+                for (let i = 0; i < maxPredictions; i++) {
+                    labelContainer.appendChild(document.createElement("div"));
+                }
+                window.requestAnimationFrame(loop);
+            }
+        } catch (e) {
+            alert("ข้อผิดพลาด: ไม่สามารถโหลดโมเดลได้");
+            console.error(e);
+            document.getElementById("start-btn").innerText = "เริ่มสแกนใหม่";
+            document.getElementById("start-btn").disabled = false;
+        }
+    }
+
+    async function setupWebcam() {
+        try {
+            // หยุดกล้องเดิมก่อนเสมอ
+            if (webcam) {
+                await webcam.stop();
+            }
+
+            const flip = (currentFacingMode === "user");
+            // สร้าง instance ใหม่และระบุขนาด
+            webcam = new tmImage.Webcam(300, 300, flip); 
+            
+            // ขอสิทธิ์และเปิดกล้องตาม facingMode
+            await webcam.setup({ facingMode: currentFacingMode }); 
+            await webcam.play();
+
+            const container = document.getElementById("webcam-container");
+            container.innerHTML = ""; // ล้างหน้าจอเดิม
+            container.appendChild(webcam.canvas);
+        } catch (err) {
+            console.error("Camera Error: ", err);
+            // ถ้าเป็น iOS/Safari บางรุ่นอาจต้องยอมให้เข้าถึงแบบไม่ระบุ exact
+            alert("ไม่สามารถเปิดกล้องได้ กรุณาตรวจสอบการอนุญาตสิทธิ์");
+        }
+    }
+
+    async function switchCamera() {
+        const switchBtn = document.getElementById("switch-btn");
+        switchBtn.disabled = true;
+        switchBtn.innerText = "🔄 กำลังสลับ...";
+
+        // สลับโหมด
+        currentFacingMode = (currentFacingMode === "user") ? "environment" : "user";
+        
+        await setupWebcam();
+
+        switchBtn.disabled = false;
+        switchBtn.innerText = "🔄 สลับกล้อง";
+    }
+
+    async function loop() {
+        if (webcam && webcam.canvas) {
+            webcam.update();
+            await predict();
+        }
+        window.requestAnimationFrame(loop);
+    }
+
+    async function predict() {
+        const prediction = await model.predict(webcam.canvas);
+        let highProbName = "";
+        let highProbValue = 0;
+
+        for (let i = 0; i < maxPredictions; i++) {
+            const prob = prediction[i].probability;
+            labelContainer.childNodes[i].innerHTML = `<span>${prediction[i].className}</span> <span>${(prob * 100).toFixed(0)}%</span>`;
+            if (prob > highProbValue) {
+                highProbValue = prob;
+                highProbName = prediction[i].className;
+            }
+        }
+        showTreatment(highProbName, highProbValue);
+    }
+
+    function showTreatment(className, probability) {
+        const container = document.getElementById("treatment-container");
+        const nameEl = document.getElementById("disease-name");
+        const locationEl = document.getElementById("disease-location");
+        const detailEl = document.getElementById("disease-detail");
+
+        let foundKey = Object.keys(treatmentDatabase).find(key => 
+            className.toLowerCase().includes(key.toLowerCase())
+        );
+
+        if (probability > 0.80 && foundKey) {
+            container.style.display = "block";
+            nameEl.innerText = treatmentDatabase[foundKey].title;
+            locationEl.innerText = treatmentDatabase[foundKey].location;
+            detailEl.innerHTML = treatmentDatabase[foundKey].detail;
+            
+            const isHealthy = foundKey.toLowerCase().includes("healty");
+            nameEl.style.color = isHealthy ? "#2e7d32" : "#d32f2f";
+            locationEl.style.backgroundColor = isHealthy ? "#e8f5e9" : "#fff9c4";
+        } else if (probability < 0.40) {
+            container.style.display = "none";
+        }
+    }
+
+    function openNav() { document.getElementById("mySidebar").style.width = "260px"; document.getElementById("myOverlay").style.display = "block"; }
+    function closeNav() { document.getElementById("mySidebar").style.width = "0"; document.getElementById("myOverlay").style.display = "none"; }
+</script>
+</body>
+</html>
